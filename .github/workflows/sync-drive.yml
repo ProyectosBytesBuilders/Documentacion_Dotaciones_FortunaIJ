@@ -1,0 +1,32 @@
+name: Sincronizar Google Drive a GitHub
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar rclone
+        uses: AnimMouse/setup-rclone@v1
+        with:
+          rclone_config: ${{ secrets.RCLONE_CONF }}
+
+      - name: Sincronizar archivos desde Google Drive hacia docs/
+        run: |
+          mkdir -p docs
+          rclone sync gdrive: docs/ --drive-root-folder-id 1tVzs6GnmMGpNiup6PUPN4SyCfKspnXqU
+
+      - name: Guardar cambios en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          git diff --quiet && git diff-staged --quiet || (git commit -m "docs: sincronizar documentación desde Google Drive" && git push)
