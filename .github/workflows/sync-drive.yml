@@ -15,10 +15,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instalar y configurar rclone
+        env:
+          RCLONE_CONF_DATA: ${{ secrets.RCLONE_CONF }}
         run: |
           sudo -v ; curl https://rclone.org/install.sh | sudo bash
           mkdir -p ~/.config/rclone
-          printf '%s\n' "${{ secrets.RCLONE_CONF }}" > ~/.config/rclone/rclone.conf
+          printf '%s\n' "$RCLONE_CONF_DATA" > ~/.config/rclone/rclone.conf
 
       - name: Sincronizar archivos desde Google Drive hacia docs/
         run: |
